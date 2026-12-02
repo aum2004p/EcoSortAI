@@ -2,7 +2,9 @@
 
 > ระบบปัญญาประดิษฐ์เพื่อจำแนก ตรวจสอบคุณภาพ และแนะนำการจัดการขยะรีไซเคิลอย่างอัจฉริยะ
 
-CS461 Final Project — ระบบ AI ที่ใช้ Deep Learning 2 โมเดล (YOLO + CNN) สำหรับตรวจจับขยะ จำแนกประเภท ตรวจสอบคุณภาพ และแนะนำการจัดการขยะ พร้อม Dashboard วิเคราะห์ข้อมูลสำหรับชุมชน
+CS461 Final Project — ระบบ AI ที่ใช้ Deep Learning สำหรับตรวจจับขยะ จำแนกประเภท ตรวจสอบคุณภาพ และแนะนำการจัดการขยะ พร้อม Dashboard วิเคราะห์ข้อมูลสำหรับชุมชน
+
+🌐 **Demo:** https://ecosortai.onrender.com
 
 ---
 
@@ -11,12 +13,11 @@ CS461 Final Project — ระบบ AI ที่ใช้ Deep Learning 2 โ�
 1. [ภาพรวมระบบ](#-ภาพรวมระบบ)
 2. [โมดูลระบบ](#-โมดูลระบบ)
 3. [สถาปัตยกรรม AI](#-สถาปัตยกรรม-ai)
-4. [โครงสร้างโปรเจกต์](#-โครงสร้างโปรเจกต์)
-5. [การติดตั้งและรัน](#-การติดตั้งและรัน)
-6. [การฝึกโมเดล](#-การฝึกโมเดล)
-7. [API Reference](#-api-reference)
-8. [Dataset](#-dataset)
-9. [แผนการทดลอง](#-แผนการทดลอง)
+4. [Dataset](#-dataset)
+5. [ผลการทดลอง](#-ผลการทดลอง)
+6. [โครงสร้างโปรเจกต์](#-โครงสร้างโปรเจกต์)
+7. [การติดตั้งและรัน](#-การติดตั้งและรัน)
+8. [API Reference](#-api-reference)
 
 ---
 
@@ -38,9 +39,13 @@ EcoSort AI แก้ปัญหาการคัดแยกขยะในโ
 | โมดูล | ฟังก์ชัน | เทคโนโลยี |
 |-------|---------|----------|
 | **1. AI ตรวจจับและจำแนกขยะ** | อัปโหลดภาพ → ตรวจจับ Bounding Box → จำแนกประเภท → แสดงค่าความมั่นใจ | YOLOv8 |
-| **2. AI ตรวจสอบคุณภาพ** | ตรวจสอบขยะสะอาด/ปนเปื้อน → ให้คำแนะนำ | CNN (ResNet18) |
+| **2. AI จำแนกประเภทขยะ (CNN)** | จำแนกขยะ 6 ประเภท ด้วย ResNet18 (Accuracy 88.76%) | CNN ResNet18 |
 | **3. ระบบแนะนำการจัดการขยะ** | แนะนำถังขยะ → วิธีเตรียมขยะ → การจัดการขยะที่ไม่รีไซเคิลได้ | Rule-based Engine |
 | **4. Dashboard วิเคราะห์ข้อมูล** | สถิติตามประเภท → รายวัน/สัปดาห์/เดือน → แนวโน้ม → ส่งออกรายงาน | Chart.js |
+| **5. Real-time Camera Scanner** | สแกนขยะสดผ่านเว็บแคม วาด Bounding Box แบบ real-time | WebRTC |
+| **6. Gamification & Leaderboard** | สะสมคะแนน รับตราป้าย แข่งขันในตารางอันดับ | User System |
+| **7. Carbon Footprint Calculator** | คำนวณ CO₂ ที่ลดได้จากการรีไซเคิล | Rule-based |
+| **8. PDF Report Generator** | สร้างรายงาน PDF สำหรับชุมชน/โรงเรียน | reportlab |
 
 ---
 
@@ -52,38 +57,79 @@ EcoSort AI แก้ปัญหาการคัดแยกขยะในโ
         ▼
 ┌─────────────────────┐
 │  Model 1: YOLO     │  ตรวจจับวัตถุ + Bounding Box + จำแนกประเภท
-│  (Object Detection) │  ผลลัพธ์: ตำแหน่ง, ประเภท, ค่าความมั่นใจ
-└────────┬────────────┘
-         │ Crop วัตถุแต่ละชิ้น
-         ▼
-┌─────────────────────┐
-│  Model 2: CNN      │  จำแนกสภาพ สะอาด / ปนเปื้อน
-│  (Classification)    │  ผลลัพธ์: คุณภาพ, ค่าความมั่นใจ
+│  (YOLOv8n COCO)    │  ผลลัพธ์: ตำแหน่ง, ประเภท, ค่าความมั่นใจ
 └────────┬────────────┘
          │
          ▼
 ┌─────────────────────┐
-│  Recommendation     │  ประมวลผลคำแนะนำจาก ประเภท + คุณภาพ
-│  Engine             │  ผลลัพธ์: ถังขยะ, วิธีเตรียม, การจัดการ
+│  Model 2: CNN      │  จำแนกขยะ 6 ประเภท (ResNet18 Transfer Learning)
+│  ResNet18          │  Accuracy 88.76% (SGD, lr=0.001)
 └────────┬────────────┘
          │
          ▼
 ┌─────────────────────┐
-│  Web App + Dashboard│  แสดงผล, บันทึก, วิเคราะห์สถิติ
+│  Recommendation     │  แนะนำถังขยะ, วิธีเตรียม, การจัดการ
+│  Engine             │  Rule-based Knowledge Base
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  Web App + Dashboard│  แสดงผล, บันทึก, วิเคราะห์สถิติ, CO₂, PDF
 └─────────────────────┘
 ```
 
-### โหมดการทำงานของ AI
+---
 
-ระบบทำงานได้ใน 3 ระดับ ตามโมเดลที่มี:
+## 📊 Dataset
 
-| โหมด | YOLO | CNN | คำอธิบาย |
-|------|------|-----|---------|
-| **Custom** | ✅ โมเดลที่ฝึกเอง | ✅ โมเดลที่ฝึกเอง | ใช้หลังจาก Train แล้ว (ความแม่นยำสูงสุด) |
-| **Pre-trained** | ✅ YOLOv8 COCO | ⚠️ Heuristic | ใช้ได้ทันทีหลังติดตั้ง dependencies |
-| **Demo** | ⚠️ Mock detection | ⚠️ Mock classification | ทำงานได้โดยไม่ต้องติดตั้ง torch/ultralytics |
+| Dataset | ใช้สำหรับ | จำนวน | แหล่งข้อมูล |
+|---------|---------|------|-----------|
+| **TrashNet** | Train CNN จำแนกประเภทขยะ 6 ชนิด | 2,527 ภาพ | [github.com/garythung/trashnet](https://github.com/garythung/trashnet) |
 
-> 💡 ระบบจะเลือกโหมดที่ดีที่สุดที่มีอัตโนมัติ ไม่ต้องตั้งค่าเพิ่มเติม
+### จำนวนภาพแยกตามประเภท
+
+| ประเภท | จำนวน | Train | Val | Test |
+|--------|-------|-------|-----|------|
+| Cardboard | 403 | 282 | 80 | 41 |
+| Glass | 501 | 350 | 100 | 51 |
+| Metal | 410 | 287 | 82 | 41 |
+| Paper | 594 | 415 | 118 | 61 |
+| Plastic | 482 | 337 | 96 | 49 |
+| Trash | 137 | 95 | 27 | 15 |
+| **รวม** | **2,527** | **1,766 (70%)** | **503 (20%)** | **258 (10%)** |
+
+---
+
+## 🧪 ผลการทดลอง
+
+### Model: ResNet18 (Transfer Learning) — 6-class Waste Classification
+
+| Experiment | Optimizer | Learning Rate | Accuracy | Precision | Recall | F1-Score |
+|------------|-----------|--------------|----------|-----------|--------|----------|
+| Exp 2 — Baseline | Adam | 0.001 | 86.43% | 85.86% | 84.91% | 84.88% |
+| Exp 3 — Optimizer | Adam | 0.001 | 86.82% | 86.53% | 85.84% | 86.46% |
+| **Exp 3 — Optimizer** | **SGD ✅ Best** | **0.001** | **88.76%** | **88.68%** | **87.59%** | **88.00%** |
+| Exp 4 — Learning Rate | SGD | 0.01 | 87.21% | 86.28% | 86.20% | 86.00% |
+| Exp 4 — Learning Rate | SGD | 0.0001 | 77.52% | 65.13% | 68.25% | 66.40% |
+
+### 🏆 Best Model — SGD lr=0.001
+- **Test Accuracy: 88.76%** (เป้าหมาย ≥ 80% ✅)
+- Best Val Accuracy: 94.04% (epoch 30)
+- Dropout: 0.5, Early Stopping patience: 10
+
+### ข้อสรุป
+- SGD ให้ผลดีกว่า Adam บน TrashNet dataset
+- lr=0.001 เหมาะที่สุด (lr=0.0001 ต่ำเกินทำให้ accuracy ตกต่ำกว่า 80%)
+- Dropout=0.5 + Early Stopping ช่วยป้องกัน overfitting ได้ดี
+
+### กราฟผลการทดลอง
+อยู่ที่ `training/plots/`:
+- `exp2_training_curve.png` — Loss & Accuracy curve (Baseline)
+- `exp3_optimizer_comparison.png` — Adam vs SGD bar chart
+- `exp3_val_acc_curves.png` — Val accuracy ทั้งสอง optimizer
+- `exp4_lr_comparison.png` — เปรียบเทียบ Learning Rate
+- `confusion_matrix_best.png` — Confusion Matrix (Best Model)
+- `summary_all_experiments.png` — สรุปทุก Experiment
 
 ---
 
@@ -91,41 +137,60 @@ EcoSort AI แก้ปัญหาการคัดแยกขยะในโ
 
 ```
 EcoSortAI/
-├── app.py                      # Flask application (main entry point)
-├── config.py                   # Configuration (DB, uploads, model paths)
-├── requirements.txt            # Python dependencies
-├── README.md                   # This file
+├── app.py                          # Flask application (main entry point)
+├── config.py                       # Configuration (DB, model paths, categories)
+├── requirements.txt                # Python dependencies
+├── gunicorn.conf.py                # Gunicorn config สำหรับ Render
+├── .python-version                 # Python 3.11 (สำหรับ deploy)
+├── README.md
 │
-├── models/                     # Python package: AI + Database models
-│   ├── __init__.py
-│   ├── database.py             # SQLAlchemy models (ScanRecord, DetectedItem)
-│   ├── waste_detection.py      # YOLO object detection wrapper
-│   ├── quality_classifier.py   # CNN quality classifier
-│   ├── recommendation.py       # Rule-based recommendation engine
-│   └── weights/                # Trained model weights (auto-created)
+├── models/                         # AI + Database models
+│   ├── waste_detection.py          # YOLO object detection wrapper
+│   ├── quality_classifier.py       # CNN quality classifier (heuristic fallback)
+│   ├── recommendation.py           # Rule-based recommendation engine
+│   ├── carbon_footprint.py         # CO₂ savings calculator
+│   ├── gamification.py             # Points & badges system
+│   ├── prediction.py               # Time series predictor
+│   ├── database.py                 # SQLAlchemy models
+│   └── weights/                    # Trained model weights (ไม่ถูก track ใน git)
 │
-├── training/                   # Training scripts
-│   ├── prepare_dataset.py      # Dataset preparation (splits + YOLO format)
-│   ├── train_yolo.py           # YOLO training (Exp 1, 3, 4)
-│   └── train_cnn.py            # CNN training (Exp 2, 3, 4, 5)
+├── training/                       # Training scripts & results
+│   ├── train_waste_classifier.py   # CNN training script (ใช้จริง)
+│   ├── train_yolo.py               # YOLO training script
+│   ├── train_cnn.py                # CNN clean/contaminated training
+│   ├── prepare_dataset.py          # Dataset preparation
+│   ├── plot_results.py             # สร้างกราฟผลการทดลอง
+│   ├── results/                    # JSON results + .pth weights
+│   └── plots/                      # กราฟทั้งหมด (PNG)
 │
-├── templates/                  # Jinja2 HTML templates
-│   ├── base.html               # Base template (nav + footer)
-│   ├── index.html              # Home page
-│   ├── scanner.html            # AI Scanner (Modules 1-3)
-│   ├── dashboard.html          # Analytics Dashboard (Module 4)
-│   └── about.html              # About page
+├── data/
+│   ├── ecosort.db                  # SQLite database (auto-created)
+│   ├── recycling_points.csv        # จุดทิ้งขยะ
+│   └── waste_cnn_dataset/          # TrashNet split (train/val/test)
 │
-├── static/
-│   ├── css/style.css           # All styling
-│   ├── js/
-│   │   ├── main.js             # Shared utilities
-│   │   ├── scanner.js          # Scanner page logic
-│   │   └── dashboard.js        # Dashboard charts (Chart.js)
-│   └── uploads/                # Uploaded images (auto-created)
+├── templates/                      # Jinja2 HTML templates
+│   ├── base.html
+│   ├── index.html                  # Home page
+│   ├── scanner.html                # AI Scanner
+│   ├── live_scan.html              # Real-time Camera Scanner
+│   ├── dashboard.html              # Analytics Dashboard
+│   ├── about.html                  # เกี่ยวกับโครงงาน + ผลการทดลอง
+│   ├── leaderboard.html            # Leaderboard
+│   ├── profile.html                # User profile
+│   ├── waste_planner.html          # Smart Waste Planner
+│   ├── waste_recovery.html         # Waste Recovery Center
+│   └── recycling_map.html          # แผนที่จุดรีไซเคิล
 │
-└── data/                       # Database + datasets (auto-created)
-    └── ecosort.db               # SQLite database
+└── static/
+    ├── css/style.css
+    ├── js/
+    │   ├── scanner.js
+    │   ├── live_scan.js
+    │   ├── dashboard.js
+    │   ├── waste_planner.js
+    │   ├── waste_recovery.js
+    │   └── recycling_map.js
+    └── uploads/                    # รูปที่อัปโหลด (auto-created)
 ```
 
 ---
@@ -133,88 +198,51 @@ EcoSortAI/
 ## 🚀 การติดตั้งและรัน
 
 ### ข้อกำหนด
-
-- Python 3.9+
+- Python 3.11+
 - pip
 
-### ขั้นตอนที่ 1: ติดตั้ง dependencies
+### ติดตั้ง dependencies
 
 ```bash
-cd EcoSortAI
 pip install -r requirements.txt
 ```
 
-> ⚠️ การติดตั้ง PyTorch บางเครื่องอาจต้องระบุเวอร์ชันตาม CUDA
-> ดูคำแนะนำได้ที่ https://pytorch.org/get-started/locally/
-
-### ขั้นตอนที่ 2: รันแอปพลิเคชัน
+### รันแอปพลิเคชัน
 
 ```bash
 python app.py
 ```
 
-### ขั้นตอนที่ 3: เปิดเบราว์เซอร์
+เปิดเบราว์เซอร์ที่ `http://localhost:5000`
 
-```
-http://localhost:5000
-```
-
-> 💡 แอปพลิเคชันทำงานได้ทันทีแม้ยังไม่ได้ Train โมเดล
-> ระบบจะใช้ Pre-trained หรือ Heuristic mode อัตโนมัติ
+> ระบบทำงานได้ทันทีในโหมด Pre-trained (YOLO COCO + Heuristic CNN)
+> หลัง train โมเดลแล้ว ระบบจะโหลด weights ใหม่อัตโนมัติเมื่อ restart
 
 ---
 
-## 🎓 การฝึกโมเดล
+## 🎓 การ Train โมเดล
 
-### ขั้นตอนที่ 1: เตรียม Dataset
-
-```bash
-# ดาวน์โหลด TrashNet และ RealWaste จากแหล่งข้อมูลที่ระบุ
-# จัดโครงสร้าง:
-#   datasets/
-#     trashnet/
-#       glass/  paper/  plastic/  cardboard/  metal/  trash/
-#     realwaste/
-#       cardboard/  food_organics/  glass/  metal/  ...
-
-# เตรียม dataset สำหรับ YOLO
-python training/prepare_dataset.py --mode yolo --source datasets/ --output data/yolo_dataset
-
-# เตรียม dataset สำหรับ CNN (รวบรวมภาพสะอาด/ปนเปื้อนเอง)
-python training/prepare_dataset.py --mode cnn --source quality_images/ --output data/cnn_dataset
-```
-
-### ขั้นตอนที่ 2: Train YOLO (Experiment 1)
+### Train CNN Classifier (ใช้จริง)
 
 ```bash
-# Train พื้นฐาน
-python training/train_yolo.py --data data/yolo_dataset/data.yaml --epochs 100
+# Baseline (Adam)
+python training/train_waste_classifier.py \
+  --source /path/to/dataset-resized \
+  --optimizer Adam --lr 0.001 --epochs 30
 
-# ทดลอง Learning Rate และ Batch Size (Experiment 4)
-python training/train_yolo.py --data data/yolo_dataset/data.yaml --lr 0.01 --batch 32
+# Best model (SGD)
+python training/train_waste_classifier.py \
+  --source /path/to/dataset-resized \
+  --optimizer SGD --lr 0.001 --epochs 30
 
-# เปรียบเทียบ Optimizer: Adam vs SGD (Experiment 3)
-python training/train_yolo.py --data data/yolo_dataset/data.yaml --compare-optimizers --epochs 50
+# เปรียบเทียบ Optimizer (Exp 3)
+python training/train_waste_classifier.py \
+  --source /path/to/dataset-resized \
+  --compare-optimizers --epochs 30
+
+# สร้างกราฟทั้งหมด
+python training/plot_results.py
 ```
-
-### ขั้นตอนที่ 3: Train CNN (Experiment 2)
-
-```bash
-# Train พื้นฐาน
-python training/train_cnn.py --data data/cnn_dataset --epochs 50
-
-# ทดลอง Dropout และ Early Stopping (Experiment 5)
-python training/train_cnn.py --data data/cnn_dataset --dropout 0.5 --patience 15
-
-# เปรียบเทียบ Optimizer (Experiment 3)
-python training/train_cnn.py --data data/cnn_dataset --compare-optimizers --epochs 30
-```
-
-### ผลลัพธ์การ Train
-
-- โมเดลที่ดีที่สุดจะถูกบันทึกที่ `models/weights/yolo_waste.pt` และ `models/weights/cnn_quality.pth`
-- ผลการทดลอง (metrics) จะถูกบันทึกเป็น JSON ในโฟลเดอร์ `training/`
-- หลังจาก Train เสร็จ รีสตาร์ท `app.py` และระบบจะใช้โมเดลที่ฝึกแล้วอัตโนมัติ
 
 ---
 
@@ -223,50 +251,24 @@ python training/train_cnn.py --data data/cnn_dataset --compare-optimizers --epoc
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/` | หน้าแรก |
-| GET | `/scanner` | หน้า AI Scanner |
-| GET | `/dashboard` | หน้า Dashboard |
-| GET | `/about` | หน้าข้อมูลโครงงาน |
+| GET | `/scanner` | AI Scanner |
+| GET | `/live-scan` | Real-time Camera Scanner |
+| GET | `/dashboard` | Analytics Dashboard |
+| GET | `/about` | เกี่ยวกับโครงงาน + ผลการทดลอง |
+| GET | `/leaderboard` | ตารางอันดับ |
+| GET | `/profile` | โปรไฟล์ผู้ใช้ (ต้อง login) |
+| GET | `/waste-planner` | Smart Waste Planner (ต้อง login) |
+| GET | `/waste-recovery` | Waste Recovery Center (ต้อง login) |
+| GET | `/recycling-map` | แผนที่จุดรีไซเคิล |
 | POST | `/api/scan` | อัปโหลดภาพและประมวลผล AI |
+| POST | `/api/scan-live` | สแกนเฟรมจากกล้อง |
 | POST | `/api/save` | บันทึกผลการสแกนลงฐานข้อมูล |
-| GET | `/api/scans` | ดึงประวัติการสแกน |
-| GET | `/api/scans/<id>` | ดึงรายละเอียดการสแกน |
-| GET | `/api/stats` | สถิติสรุปสำหรับ Dashboard |
-| GET | `/api/trends?period=daily` | ข้อมูลแนวโน้ม (daily/weekly/monthly) |
-| GET | `/api/category-trends` | คุณภาพขยะแยกตามประเภท |
-| GET | `/api/export` | ส่งออกข้อมูลเป็น CSV |
+| GET | `/api/scans` | ประวัติการสแกน |
+| GET | `/api/stats` | สถิติสำหรับ Dashboard |
+| GET | `/api/trends` | ข้อมูลแนวโน้ม |
+| GET | `/api/export` | ส่งออก CSV |
 | GET | `/api/model-status` | สถานะโมเดล AI |
-
----
-
-## 📊 Dataset
-
-| Dataset | ใช้สำหรับ | ขนาด | แหล่งข้อมูล |
-|---------|---------|------|-----------|
-| TrashNet | จำแนกประเภทขยะ | 2,527 ภาพ, 6 ประเภท | GitHub |
-| RealWaste | เพิ่มภาพสภาพแวดล้อมจริง | 4,752 ภาพ, 9 ประเภท | UCI ML Repository |
-| ภาพสิ่งปนเปื้อน (รวบรวมเอง) | ตรวจสอบคุณภาพ | 300-500 ภาพ/สถานะ | ทีมรวบรวม |
-
-> ⚠️ TrashNet และ RealWaste ไม่มี Label สิ่งปนเปื้อน ต้องติด Label เพิ่มสำหรับ CNN
-
----
-
-## 🧪 แผนการทดลอง
-
-| # | การทดลอง | คำสั่ง |
-|---|---------|-------|
-| 1 | Train YOLO | `train_yolo.py --epochs 100` |
-| 2 | Train CNN | `train_cnn.py --epochs 50` |
-| 3 | เปรียบเทียบ Optimizer | `--compare-optimizers` |
-| 4 | Learning Rate + Batch Size | `--lr 0.01 --batch 32` |
-| 5 | Dropout + Early Stopping | `--dropout 0.5 --patience 15` |
-| 6 | ประเมินผล (Test Set) | อัตโนมัติหลัง Train |
-
-### ตัวชี้วัดที่รายงาน
-
-- **YOLO:** Precision, Recall, mAP@50, mAP@50-95
-- **CNN:** Accuracy, Precision, Recall, F1-score, Confusion Matrix
-- **Training:** Training Loss, Validation Loss (บันทึกใน history)
-- **ระบบโดยรวม:** เวลาประมวลผลต่อภาพ, ความถูกต้องของคำแนะนำ
+| GET | `/health` | Health check (สำหรับ Render) |
 
 ---
 
@@ -274,27 +276,19 @@ python training/train_cnn.py --data data/cnn_dataset --compare-optimizers --epoc
 
 | ส่วนระบบ | เทคโนโลยี |
 |---------|----------|
-| AI Object Detection | Python + YOLOv8 (ultralytics) |
-| AI Image Classification | Python + PyTorch (ResNet18) |
+| AI Object Detection | YOLOv8 (ultralytics) — COCO pretrained |
+| AI Image Classification | ResNet18 (PyTorch) — Train บน TrashNet |
 | Image Processing | OpenCV |
 | Backend | Flask |
 | Frontend | HTML, CSS, JavaScript |
-| Database | SQLite (เปลี่ยนเป็น MySQL ได้ที่ config.py) |
+| Database | SQLite |
 | Dashboard | Chart.js |
+| PDF Report | reportlab |
+| Live Camera | WebRTC |
+| Deploy | Render (gunicorn) |
 
 ---
 
 ## 📝 License
 
 CS461 Final Project — Educational use
-
-## Smart Waste Action Planner + Recovery (new)
-
-สแกน → วางแผน → ลงมือทำ → สแกนซ้ำ/ยืนยัน → สรุปผลใน Dashboard
-
-- หน้า `/waste-planner` เลือกประวัติสแกนที่บันทึกแล้ว สร้างแผนและรายการงาน (ต้องเข้าสู่ระบบ)
-- หน้า `/waste-recovery` ติดตามงาน: `pending → in_progress → awaiting_review → completed | unable`
-- สแกนซ้ำเป็นหลักฐานประกอบ ผู้ใช้ต้องยืนยันผลเอง ถ้าผลสแกนซ้ำไม่ตรงจะบันทึก `mismatch` (ไม่แก้ข้อมูลเดิม)
-- ได้คะแนนเมื่องานถูกยืนยัน (+10 กู้ขยะปนเปื้อน / +3 งานอื่น) ครั้งเดียวต่องาน
-- ตารางใหม่ `waste_action_plans`, `plan_tasks` ถูกสร้างอัตโนมัติด้วย `db.create_all()` ไม่กระทบข้อมูลเดิม
-- API: `/api/my-scans`, `/api/plans` (GET/POST/PATCH/DELETE), `/api/recovery/tasks`, `.../start|complete|rescan|verify`, `/api/recovery/stats`
