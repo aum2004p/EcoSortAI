@@ -8,9 +8,8 @@ Flask-SQLAlchemy==3.1.1
 
 # AI / Deep Learning
 ultralytics==8.3.0
-torch==2.4.1+cpu
-torchvision==0.19.1+cpu
---extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.4.1
+torchvision==0.19.1
 
 # Image Processing
 opencv-python==4.10.0.84
@@ -20,6 +19,3 @@ numpy==1.26.4
 # Utilities
 Werkzeug==3.0.6
 reportlab>=5.0
-
-# Production server
-gunicorn==23.0.0

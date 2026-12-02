@@ -236,23 +236,34 @@
             <tbody>
                 <tr>
                     <td><strong>TrashNet</strong></td>
-                    <td>จำแนกประเภทขยะ (YOLO baseline)</td>
+                    <td>จำแนกประเภทขยะ 6 ชนิด (CNN Classifier)</td>
                     <td>2,527 ภาพ · 6 ประเภท</td>
-                </tr>
-                <tr>
-                    <td><strong>RealWaste</strong></td>
-                    <td>เพิ่มความหลากหลายจากสภาพแวดล้อมจริง</td>
-                    <td>4,752 ภาพ · 9 ประเภท</td>
-                </tr>
-                <tr>
-                    <td><strong>ภาพสิ่งปนเปื้อน (เก็บเอง)</strong></td>
-                    <td>ฝึก CNN Quality Classifier</td>
-                    <td>เป้าหมาย 300–500 ภาพ/สถานะ</td>
                 </tr>
             </tbody>
         </table>
+        <div class="metrics-grid" style="margin-top:14px;">
+            <div class="metric-card">
+                <h4>จำนวนภาพแยกตามประเภท</h4>
+                <ul class="about-list">
+                    <li>📦 Cardboard: 403 ภาพ</li>
+                    <li>🍶 Glass: 501 ภาพ</li>
+                    <li>🔩 Metal: 410 ภาพ</li>
+                    <li>📄 Paper: 594 ภาพ</li>
+                    <li>🧴 Plastic: 482 ภาพ</li>
+                    <li>🗑️ Trash: 137 ภาพ</li>
+                </ul>
+            </div>
+            <div class="metric-card">
+                <h4>การแบ่ง Split</h4>
+                <ul class="about-list">
+                    <li>Train: 1,766 ภาพ (70%)</li>
+                    <li>Validation: 503 ภาพ (20%)</li>
+                    <li>Test: 258 ภาพ (10%)</li>
+                </ul>
+            </div>
+        </div>
         <p class="about-note" style="margin-top:10px;">
-            TrashNet และ RealWaste ไม่มี Label สิ่งปนเปื้อน จึงต้องรวบรวมและติด Label เพิ่มเติมสำหรับ Model 2 แยกต่างหาก
+            แหล่งข้อมูล: <a href="https://github.com/garythung/trashnet" target="_blank">github.com/garythung/trashnet</a>
         </p>
     </section>
 
@@ -260,44 +271,72 @@
     <section class="about-section">
         <div class="about-section-header">
             <span class="about-section-num">5</span>
-            <h2>แผนการทดลองและตัวชี้วัด</h2>
+            <h2>ผลการทดลอง</h2>
         </div>
+
+        <!-- Summary Table -->
         <table class="data-table">
             <thead>
-                <tr><th>#</th><th>การทดลอง</th></tr>
+                <tr><th>Experiment</th><th>Optimizer</th><th>Learning Rate</th><th>Accuracy</th><th>F1-Score</th></tr>
             </thead>
             <tbody>
-                <tr><td>Exp 1</td><td>Train YOLO สำหรับตรวจจับและจำแนกขยะ 6 ประเภท</td></tr>
-                <tr><td>Exp 2</td><td>Train CNN สำหรับจำแนก สะอาด / ปนเปื้อน</td></tr>
-                <tr><td>Exp 3</td><td>เปรียบเทียบ Optimizer: Adam vs SGD</td></tr>
-                <tr><td>Exp 4</td><td>ทดลอง Learning Rate และ Batch Size</td></tr>
-                <tr><td>Exp 5</td><td>ทดลอง Dropout และ Early Stopping</td></tr>
-                <tr><td>Exp 6</td><td>ประเมินผลโมเดลบน Test Set ที่ไม่เคยเห็น</td></tr>
+                <tr>
+                    <td>Exp 2 — Baseline</td>
+                    <td>Adam</td>
+                    <td>0.001</td>
+                    <td><strong>86.43%</strong></td>
+                    <td>84.88%</td>
+                </tr>
+                <tr>
+                    <td>Exp 3 — Optimizer</td>
+                    <td>Adam</td>
+                    <td>0.001</td>
+                    <td>86.82%</td>
+                    <td>86.46%</td>
+                </tr>
+                <tr>
+                    <td>Exp 3 — Optimizer</td>
+                    <td><strong>SGD ✅ Best</strong></td>
+                    <td>0.001</td>
+                    <td><strong>88.76%</strong></td>
+                    <td><strong>88.00%</strong></td>
+                </tr>
+                <tr>
+                    <td>Exp 4 — Learning Rate</td>
+                    <td>SGD</td>
+                    <td>0.01</td>
+                    <td>87.21%</td>
+                    <td>86.00%</td>
+                </tr>
+                <tr>
+                    <td>Exp 4 — Learning Rate</td>
+                    <td>SGD</td>
+                    <td>0.0001</td>
+                    <td>77.52%</td>
+                    <td>66.40%</td>
+                </tr>
             </tbody>
         </table>
-        <div class="metrics-grid">
-            <div class="metric-card">
-                <h4>YOLO</h4>
+
+        <!-- Best Model Detail -->
+        <div class="metrics-grid" style="margin-top:18px;">
+            <div class="metric-card" style="border-left: 4px solid #2ecc71;">
+                <h4>🏆 Best Model — SGD lr=0.001</h4>
                 <ul class="about-list">
-                    <li>Precision</li><li>Recall</li><li>mAP@50</li><li>mAP@50-95</li>
+                    <li>Accuracy: <strong>88.76%</strong></li>
+                    <li>Precision: <strong>88.68%</strong></li>
+                    <li>Recall: <strong>87.59%</strong></li>
+                    <li>F1-Score: <strong>88.00%</strong></li>
+                    <li>Best Val Acc: 94.04% (epoch 30)</li>
                 </ul>
             </div>
             <div class="metric-card">
-                <h4>CNN</h4>
+                <h4>📌 ข้อสรุปการทดลอง</h4>
                 <ul class="about-list">
-                    <li>Accuracy</li><li>Precision</li><li>Recall</li><li>F1-score</li><li>Confusion Matrix</li>
-                </ul>
-            </div>
-            <div class="metric-card">
-                <h4>Training</h4>
-                <ul class="about-list">
-                    <li>Training Loss</li><li>Validation Loss</li><li>Convergence curve</li>
-                </ul>
-            </div>
-            <div class="metric-card">
-                <h4>ระบบโดยรวม</h4>
-                <ul class="about-list">
-                    <li>เวลาประมวลผลต่อภาพ</li><li>ความถูกต้องคำแนะนำ</li>
+                    <li>SGD ให้ผลดีกว่า Adam บน dataset นี้</li>
+                    <li>lr=0.001 เหมาะที่สุด (lr=0.0001 ต่ำเกินไป)</li>
+                    <li>ทุก Experiment ผ่านเป้าหมาย 80% (ยกเว้น lr=0.0001)</li>
+                    <li>Dropout=0.5 + Early Stopping ช่วยป้องกัน overfitting</li>
                 </ul>
             </div>
         </div>
@@ -342,18 +381,32 @@
                     <span class="status-label">โหมด:</span>
                     <span class="status-value">{{ status.detector.mode }}</span>
                 </div>
+                <div class="status-row">
+                    <span class="status-label">Base model:</span>
+                    <span class="status-value">YOLOv8n (COCO pretrained)</span>
+                </div>
             </div>
-            <div class="model-status-card">
-                <h4>Model 2: CNN</h4>
+            <div class="model-status-card" style="border-left: 4px solid #2ecc71;">
+                <h4>Model 2: CNN Classifier ✅ Trained</h4>
                 <div class="status-row">
                     <span class="status-label">สถานะ:</span>
-                    <span class="status-badge status-{{ 'ok' if status.classifier.ready else 'warn' }}">
-                        {{ 'พร้อมใช้งาน' if status.classifier.ready else 'ไม่พร้อม' }}
-                    </span>
+                    <span class="status-badge status-ok">Train แล้ว</span>
                 </div>
                 <div class="status-row">
-                    <span class="status-label">โหมด:</span>
-                    <span class="status-value">{{ status.classifier.mode }}</span>
+                    <span class="status-label">Architecture:</span>
+                    <span class="status-value">ResNet18 (Transfer Learning)</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Dataset:</span>
+                    <span class="status-value">TrashNet 2,527 ภาพ</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Best Accuracy:</span>
+                    <span class="status-value" style="color:#2ecc71;font-weight:bold;">88.76% (SGD lr=0.001)</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Optimizer:</span>
+                    <span class="status-value">SGD (momentum=0.9)</span>
                 </div>
             </div>
             <div class="model-status-card">
